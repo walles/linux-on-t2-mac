@@ -65,6 +65,10 @@ gsettings set org.gnome.desktop.interface clock-show-seconds true
 put .config/ghostty/config.ghostty
 put .config/Code/User/keybindings.json
 
+# Debug symbols for gdb and sysprof: fish doesn't read Ubuntu's
+# /etc/profile.d/debuginfod.sh
+put .config/fish/conf.d/debuginfod.fish
+
 # VS Code as the editor, -w waits for the file to be closed
 if ! grep -qs '^export EDITOR=' ~/.profile; then
     cat >>~/.profile <<'EOF'

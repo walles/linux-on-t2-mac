@@ -89,6 +89,23 @@ Sorted in priority order. Once something works, move to DONE.
   then, the Deperto extension does `Super+scroll`:
   https://github.com/orsso/deperto. Plan in
   `~/src/gnome-shell/.johans-notes/`.
+- sysprof captures miss many function names. In a 2026-12-07 capture of
+  gnome-shell, about half the user-space samples had no innermost function: in
+  libmozjs, libgallium (Mesa), libc and libmutter. sysprof cached "not found"
+  for all four in `~/.cache/debuginfod_client/<build-id>/debuginfo` (zero-byte
+  files). Yet debuginfod.ubuntu.com serves libmutter's symbols when asked with
+  curl, and libc's are installed locally (`libc6-dbg`, in
+  `/usr/lib/debug/.build-id/`), so the problem is sysprof's lookup, not
+  missing symbols. The server did answer 404 for libc's build ID, which is odd
+  too. Part of it is fixed: fish doesn't read Ubuntu's
+  `/etc/profile.d/debuginfod.sh` (Debian drops elfutils' `debuginfod.fish`:
+  https://bugs.launchpad.net/ubuntu/+source/elfutils/+bug/2191158), so
+  `DEBUGINFOD_URLS` was unset, now set in
+  `~/.config/fish/conf.d/debuginfod.fish` (installed by `setup-desktop.sh`);
+  that took unresolved samples from two thirds to half. Apps started from the
+  dock still don't get it. Details in
+  `~/src/gnome-shell-extension-appindicator/.johans-notes/tools.md` ("sysprof
+  capture for the Mutter issue").
 
 # DONE
 
