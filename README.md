@@ -68,6 +68,14 @@ Sorted in priority order. Once something works, move to DONE.
 - The screen comes back very bright after GNOME blanks it. The gmux
   brightness register is reset to 80% while the screen is off, and the
   kernel doesn't notice. See `bright-screen-after-blank.md`.
+- After logging out and back in, GTK apps like Ghostty can take about 100 s
+  to show a window. Seen 2026-12-07. At logout, GNOME restarts the session
+  D-Bus, but Firefox, while shutting down, started `xdg-desktop-portal`
+  again. systemd then refused to stop D-Bus ("Transaction for
+  dbus.service/stop is destructive"). The new session inherited a portal
+  stuck in "starting", and GTK waited 25 s per portal interface until
+  systemd gave up on it. Workaround: `systemctl --user restart
+  xdg-desktop-portal`, or reboot instead of logging out.
 - Hide the mouse pointer while typing, in all apps, as a GNOME setting.
   Waiting upstream in https://gitlab.gnome.org/GNOME/mutter/-/merge_requests/3033
   since 2023. Ghostty can do it alone with `mouse-hide-while-typing = true`.
