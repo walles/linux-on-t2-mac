@@ -114,6 +114,18 @@ Sorted in priority order. Once something works, move to DONE.
   dock still don't get it. Details in
   `~/src/gnome-shell-extension-appindicator/.johans-notes/tools.md` ("sysprof
   capture for the Mutter issue").
+- `unattended-upgrade` uses a full CPU core for minutes before installing
+  anything when many upgrades are waiting: about 4 minutes with 130 upgrades
+  (2026-12-11 and 2026-12-19), compared with 5 s for a handful. Each daily
+  cycle pays this twice: in `apt-daily.service` (`--download-only`), and
+  again in `apt-daily-upgrade.service`.
+  `calculate_upgradable_pkgs()` calls `cache.get_changes()` once for each
+  waiting upgrade, and that walks all of apt's ~200,000 packages in Python.
+  `rewind_cache()` marks everything again whenever a package is held back.
+  Reported upstream in
+  https://github.com/mvo5/unattended-upgrades/issues/402, with a draft fix
+  in https://github.com/mvo5/unattended-upgrades/pull/403. Plan in
+  `~/src/unattended-upgrades/.johans-notes/`.
 
 # DONE
 
