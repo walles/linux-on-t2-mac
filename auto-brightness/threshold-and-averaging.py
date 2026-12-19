@@ -169,6 +169,7 @@ VARIANTS = [
     ("threshold 0.05", dict(kind="stock", tau=sim.STOCK_TAU_S, threshold=5)),
     ("tau 10 s, no threshold", dict(kind="stock", tau=10.0)),
     ("tau 5 s, held + timer, 0.03", dict(kind="held", tau=5.0, threshold=3)),
+    ("tau 10 s, held + timer, 0.02", dict(kind="held", tau=10.0, threshold=2)),
 ]
 
 

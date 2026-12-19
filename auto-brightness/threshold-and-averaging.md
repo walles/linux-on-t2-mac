@@ -16,6 +16,7 @@ over a longer past let the threshold go lower?
 | threshold 0.05 | 5 | 3 s | 12 |
 | average time constant 10 s, no threshold | 9 | 14 s | 14 |
 | time constant 5 s, readings held + timer, threshold 0.03 | 3 | 5 s | 13 |
+| time constant 10 s, readings held + timer, threshold 0.02 | 3 | 10 s | 10 |
 
 Thresholds are on gsd's 0–1 target scale. Main averages with a time
 constant of 1.6 s.
