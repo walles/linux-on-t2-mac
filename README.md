@@ -126,6 +126,15 @@ Sorted in priority order. Once something works, move to DONE.
   https://github.com/mvo5/unattended-upgrades/issues/402, with a draft fix
   in https://github.com/mvo5/unattended-upgrades/pull/403. Plan in
   `~/src/unattended-upgrades/.johans-notes/`.
+- Bluetooth headphones paired in macOS won't connect from Linux. Seen
+  2026-12-20 with Nothing Ear (a): GNOME says
+  `org.bluez.Error.Failed: br-connection-key-missing`, and bluetoothd logs
+  `Hands-Free Voice gateway failed connect ... Connection refused (111)`.
+  Both systems use the same Bluetooth adapter address, so pairing in macOS
+  makes the headphones replace the link key Linux still has. Re-pairing in
+  Linux fixes Linux and breaks macOS the same way. To keep both working,
+  pair in one system and copy its link key into the other's Bluetooth
+  settings (in Linux, `/var/lib/bluetooth/<adapter>/<device>/info`).
 
 # DONE
 
