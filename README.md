@@ -98,8 +98,8 @@ Sorted in priority order. Once something works, move to DONE.
   https://github.com/orsso/deperto. Plan in
   `~/src/gnome-shell/.johans-notes/`.
 - Touchpad fling scrolling in the VS Code editor. Chromium drops the fling
-  in Linux for pages that scroll in JavaScript, like the editor. Next: test
-  in macOS, then report it to Chromium. See `fling-scrolling.md`.
+  in Linux for pages that scroll in JavaScript, like the editor. macOS
+  doesn't, tested. Next: report it to Chromium. See `fling-scrolling.md`.
 - sysprof captures miss many function names. In a 2026-12-07 capture of
   gnome-shell, about half the user-space samples had no innermost function: in
   libmozjs, libgallium (Mesa), libc and libmutter. sysprof cached "not found"

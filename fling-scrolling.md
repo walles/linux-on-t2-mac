@@ -42,7 +42,22 @@ Results in Chromium 159 (snap), GNOME on Wayland, 2026-12-21:
 
 ## In macOS
 
-Nobody has run this yet.
+Results in Google Chrome 159.0.8154.58, macOS 26.7.3, MacBookPro16,1
+built-in touchpad, 2026-12-21:
+
+| Panel | Fling | Last burst of wheel events |
+|---|---|---|
+| A | Yes | 76 events over 1254 ms (all cancelable) |
+| B | Yes | 71 events over 1187 ms (not cancelable) |
+| C | Yes | 65 events over 1111 ms (not cancelable) |
+
+So in macOS, Chromium keeps sending wheel events after the fingers lift even
+to pages that scroll in JavaScript and call `preventDefault()`. That's the
+platform difference the Chromium report is about.
+
+VS Code in macOS coasts too, both in the editor and in the file tree.
+
+The steps used:
 
 1. Open `fling-test.html` from this repo in Google Chrome: drag it onto a
    Chrome window, or `open -a "Google Chrome" fling-test.html`. Not Safari,
