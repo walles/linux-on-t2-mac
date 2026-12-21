@@ -4,9 +4,9 @@ In Linux, the VS Code editor stops scrolling the moment your fingers leave
 the touchpad. Web pages that use the browser's own scrolling coast on
 (fling) instead, and so does the VS Code editor in macOS.
 
-The plan is to report this to Chromium, which VS Code is built on: fixing
-it there would give VS Code fling with no VS Code changes. Before reporting
-it, we test whether macOS really behaves differently.
+Reported to Chromium, which VS Code is built on, as
+https://issues.chromium.org/issues/599361211. Fixing it there would give VS
+Code fling with no VS Code changes.
 
 ## Why it happens
 
@@ -57,27 +57,7 @@ platform difference the Chromium report is about.
 
 VS Code in macOS coasts too, both in the editor and in the file tree.
 
-The steps used:
+## Next
 
-1. Open `fling-test.html` from this repo in Google Chrome: drag it onto a
-   Chrome window, or `open -a "Google Chrome" fling-test.html`. Not Safari,
-   the report is about Chromium.
-2. Fling with two fingers over A, B and C, one at a time.
-3. For each panel, write down whether it keeps moving after your fingers
-   lift, and copy the three lines of numbers at its top.
-4. Copy the version line at the bottom of the page.
-5. Fling in the VS Code editor too, and write down whether it coasts.
-6. Replace "Nobody has run this yet." above with a results table like the
-   Linux one, commit and push. Then continue in Linux.
-
-Expected: A and B coast in macOS, with their last burst running for more
-than a second, like C did in Linux. If they don't, the platform difference
-isn't there and the Chromium report needs rethinking.
-
-## Next, in Linux
-
-Draft the Chromium report: the platform difference, the test page as the
-repro, and the two places in the code above. The Linux side has more
-background in `~/src/vscode/.johans-notes/`, including the related VS Code
-issues https://github.com/microsoft/vscode/issues/325859 and
-https://github.com/microsoft/vscode/issues/351029.
+Wait for Chromium's triage of the issue. Plan and notes in
+`~/src/chromium/.johans-notes/`.
