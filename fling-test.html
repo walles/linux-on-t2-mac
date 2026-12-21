@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Fling test</title>
+<meta name="claude:search" content="A touchpad scrolling test page with three side-by-side panels of numbered lines. One panel scrolls in JavaScript and blocks the browser default, one scrolls in JavaScript without blocking it, and one uses native browser scrolling. Each panel counts the wheel events it receives so you can see whether kinetic fling scrolling continues after lifting your fingers.">
+<style>
+  body { margin: 0; font: 14px sans-serif; display: flex; height: 100vh; overflow: hidden; }
+  .panel { flex: 1; display: flex; flex-direction: column; border-right: 2px solid #888; min-width: 0; }
+  .head { padding: 8px; background: #eee; }
+  .head b { display: block; margin-bottom: 4px; }
+  .stats { font-family: monospace; font-size: 12px; white-space: pre; }
+  .view { flex: 1; position: relative; overflow: hidden; }
+  .native { overflow-y: auto; }
+  .lines div { height: 20px; padding-left: 8px; font-family: monospace; }
+  .lines div:nth-child(10n) { background: #dde; }
+</style>
+</head>
+<body>
+<div id="ua" style="position:fixed;bottom:0;left:0;right:0;font:11px monospace;background:#ffd;padding:2px 6px;z-index:1"></div>
+<div class="panel" data-mode="prevent">
+  <div class="head"><b>A: JS scroll, preventDefault (like VS Code)</b><div class="stats"></div></div>
+  <div class="view"><div class="lines"></div></div>
+</div>
+<div class="panel" data-mode="passive">
+  <div class="head"><b>B: JS scroll, no preventDefault</b><div class="stats"></div></div>
+  <div class="view"><div class="lines"></div></div>
+</div>
+<div class="panel" data-mode="native">
+  <div class="head"><b>C: native scrolling (control)</b><div class="stats"></div></div>
+  <div class="view native"><div class="lines"></div></div>
+</div>
+<script>
+document.getElementById("ua").textContent = navigator.userAgent;
+const LINES = 3000, LINE_H = 20;
+for (const panel of document.querySelectorAll('.panel')) {
+  const mode = panel.dataset.mode;
+  const view = panel.querySelector('.view');
+  const lines = panel.querySelector('.lines');
+  const statsEl = panel.querySelector('.stats');
+  lines.innerHTML = Array.from({length: LINES}, (_, i) => `<div>line ${i + 1}</div>`).join('');
+
+  let pos = 0;
+  const s = {total: 0, cancelable: 0, burst: 0, burstStart: 0, lastTime: 0, lastBurstMs: 0, lastBurstCount: 0};
+  const show = () => {
+    statsEl.textContent =
+      `wheel events: ${s.total} (cancelable ${s.cancelable})\n` +
+      `last burst: ${s.lastBurstCount} events over ${s.lastBurstMs} ms\n` +
+      `scroll: ${Math.round(mode === 'native' ? view.scrollTop : pos)}`;
+  };
+  show();
+
+  view.addEventListener('wheel', e => {
+    const now = performance.now();
+    if (now - s.lastTime > 300) { s.burst = 0; s.burstStart = now; }
+    s.lastTime = now;
+    s.total++; s.burst++;
+    if (e.cancelable) s.cancelable++;
+    s.lastBurstCount = s.burst;
+    s.lastBurstMs = Math.round(now - s.burstStart);
+
+    if (mode !== 'native') {
+      const max = LINES * LINE_H - view.clientHeight;
+      pos = Math.min(max, Math.max(0, pos + e.deltaY));
+      lines.style.transform = `translateY(${-pos}px)`;
+      if (mode === 'prevent') e.preventDefault();
+    }
+    show();
+  }, {passive: mode !== 'prevent'});
+
+  if (mode === 'native') view.addEventListener('scroll', show);
+}
+</script>
+</body>
+</html>
