@@ -10,41 +10,43 @@ Headphones: Nothing Ear (a), `3C:B0:ED:B6:3F:CD`.
 
 ## Where it stands
 
-Tried 2026-12-21: the key read from the macOS keychain on 2026-12-20,
-`F7EC8CC0CCEA97812DE1156EDAA3E67A`, was rejected by the headphones in
-Linux, in both that byte order and reversed.
+Two keys read from the macOS keychain (2026-12-20, and 2026-12-21 after
+pairing again in macOS, with audio working in macOS) were both rejected in
+Linux, in both byte orders.
 
-Then on 2026-12-21 the headphones were paired again in macOS, and audio
-works there. The keychain entry changed with the new pairing, so it is the
-key macOS uses:
+A `btmon` capture in Linux shows Linux sending exactly the key from the
+file, and the headphones answering `PIN or Key Missing (0x06)`. So Linux
+loads and sends the key fine, the headphones don't accept it. The
+headphones don't support Secure Connections, so `Type=4` (P-192) is right.
 
-- `LinkKey`: `6588972D0CD33A9499E593FE8E66F31E`
-- Reversed: `1EF3668EFE93E599943AD30C2D978865`
-- `LinkKeyType`: `UnAuthenticated`
-
-Next: set it in Linux, as below. Don't pair the headphones anywhere before
-that.
+Open question: is the keychain value the real link key, or does macOS
+transform it? To find out, compare with a key we know is real: macOS also
+keeps link keys for keyboards in the NVRAM variable `BluetoothUHEDevices`,
+which Linux can read in `/sys/firmware/efi/efivars/`. Its format is
+documented by Asahi Linux's `asahi-btsync`
+(https://github.com/AsahiLinux/asahi-nvram), which reverses the bytes for
+BlueZ. The only device there is the Bluetooth keyboard `C4:14:11:04:CA:4D`.
+Headphones aren't stored there. The keyboard key is still in use, so it's
+not written here, only the start of its SHA-256 (uppercase hex, no dashes,
+no newline): `b49b413b5c4e8f0f`, or `36ad67a18cccca4d` with its bytes
+reversed.
 
 ## In macOS
 
-1. Check that the headphones connect and play in macOS. If they don't,
-   pair them in macOS first.
-2. Read the key:
+1. Read the keyboard's keychain entry:
 
    ```
-   sudo security find-generic-password -s MobileBluetooth -a 3C:B0:ED:B6:3F:CD -w /Library/Keychains/System.keychain | xxd -r -p
+   sudo security find-generic-password -s MobileBluetooth -a C4:14:11:04:CA:4D -w /Library/Keychains/System.keychain | xxd -r -p | grep -A1 '>LinkKey<' | sed -n 's/.*<string>\(.*\)<\/string>.*/\1/p' | tr -d '-' | tr -d '\n' | shasum -a 256 | cut -c1-16
    ```
 
-   It prints a small XML plist. `LinkKey` is the key,
-   `LocalAddress` should be `14:7D:DA:80:1F:1F`.
-3. Compare `LinkKey` with `F7-EC-8C-C0-CC-EA-97-81-2D-E1-15-6E-DA-A3-E6-7A`.
-   - Different: write the new key down, without dashes, and go to Linux.
-   - Same: this keychain entry is probably not the key macOS uses. Look for
-     it elsewhere, for example
-     `sudo defaults read /private/var/root/Library/Preferences/com.apple.bluetoothd.plist`
-     (unverified, may not exist on this macOS version). If you find a
-     different key, write it down.
-4. Don't pair the headphones anywhere after reading the key.
+   It prints the start of the SHA-256 of the keyboard's keychain key.
+2. Compare it with the NVRAM hashes above:
+   - Matches either one: the
+     keychain holds the real key, so the headphones reject a correct key.
+     Likely a dead end, re-pair on the side you're switching to.
+   - Unrelated: macOS transforms the key before storing it in the
+     keychain. Look for the real headphone key elsewhere in macOS.
+3. Don't pair the headphones or the keyboard anywhere while testing.
 
 ## In Linux
 
@@ -54,9 +56,7 @@ bluetoothctl connect 3C:B0:ED:B6:3F:CD
 ```
 
 If it fails with `br-connection-key-missing`, try the key with its bytes
-reversed. If neither works, check `Type=` in the `[LinkKey]` section the
-script prints. macOS calls this key `UnAuthenticated`, which in BlueZ should
-be `Type=4` (P-192) or `Type=7` (P-256) (unverified).
+reversed.
 
 If it fails with `br-connection-page-timeout`, the headphones aren't
 listening: take them out of the case and disconnect them from other devices.
