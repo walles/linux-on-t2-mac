@@ -134,7 +134,7 @@ Sorted in priority order. Once something works, move to DONE.
   makes the headphones replace the link key Linux still has. Re-pairing in
   Linux fixes Linux and breaks macOS the same way. To keep both working,
   pair in one system and copy its link key into the other's Bluetooth
-  settings (in Linux, `/var/lib/bluetooth/<adapter>/<device>/info`).
+  settings. First try failed, next steps in `bluetooth-dualboot.md`.
 
 # DONE
 
