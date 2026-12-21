@@ -12,9 +12,18 @@ Headphones: Nothing Ear (a), `3C:B0:ED:B6:3F:CD`.
 
 Tried 2026-12-21: the key read from the macOS keychain on 2026-12-20,
 `F7EC8CC0CCEA97812DE1156EDAA3E67A`, was rejected by the headphones in
-Linux, in both that byte order and reversed. Either the headphones were
-paired again after it was read, or macOS actually uses a key stored
-somewhere else.
+Linux, in both that byte order and reversed.
+
+Then on 2026-12-21 the headphones were paired again in macOS, and audio
+works there. The keychain entry changed with the new pairing, so it is the
+key macOS uses:
+
+- `LinkKey`: `6588972D0CD33A9499E593FE8E66F31E`
+- Reversed: `1EF3668EFE93E599943AD30C2D978865`
+- `LinkKeyType`: `UnAuthenticated`
+
+Next: set it in Linux, as below. Don't pair the headphones anywhere before
+that.
 
 ## In macOS
 
@@ -45,9 +54,12 @@ bluetoothctl connect 3C:B0:ED:B6:3F:CD
 ```
 
 If it fails with `br-connection-key-missing`, try the key with its bytes
-reversed. If it fails with `br-connection-page-timeout`, the headphones
-aren't listening: take them out of the case and disconnect them from other
-devices.
+reversed. If neither works, check `Type=` in the `[LinkKey]` section the
+script prints. macOS calls this key `UnAuthenticated`, which in BlueZ should
+be `Type=4` (P-192) or `Type=7` (P-256) (unverified).
+
+If it fails with `br-connection-page-timeout`, the headphones aren't
+listening: take them out of the case and disconnect them from other devices.
 
 The script keeps the original pairing file as `info.bak` next to `info`
 in `/var/lib/bluetooth/14:7D:DA:80:1F:1F/3C:B0:ED:B6:3F:CD/`.
