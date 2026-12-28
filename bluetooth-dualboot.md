@@ -33,7 +33,11 @@ controller reports from `Read BD ADDR`. Unverified so far, check it:
    pairing directory under `/var/lib/bluetooth/` (both unverified), and
    reuse the key.
 3. If the address is the same, write down any other difference between the
-   macOS trace and Linux's, from connecting to `Auth Complete`.
+   macOS trace and Linux's, from connecting to `Auth Complete`. The Linux
+   capture is in `bluetooth-traces/`: `linux-2026-12-28.btsnoop` (opens in
+   Wireshark) and `linux-2026-12-28.txt` (decoded with `btmon -r`). The
+   connection attempt starts at `Create Connection`. Add the macOS trace
+   there too, so both sides can compare.
 4. Don't pair the headphones in Linux: that would break macOS again.
 5. Commit and push what you learned, so the Linux side can continue.
 
