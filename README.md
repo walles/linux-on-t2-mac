@@ -50,6 +50,9 @@ Sorted in priority order. Once something works, move to DONE.
   deqrocks has dGPU power management working on 16,x, unreleased so far:
   https://github.com/open-acpica/acpica/pull/1236#issuecomment-5927183157
 - Proper quick wakeup: https://github.com/open-acpica/acpica/pull/1236
+- After wakeup or power on, connect to the strongest known wifi, not just
+  the one we were connected to last. Sometimes I close the lid and go to
+  another room, where I should use some other wifi.
 - Check whether the t2linux wiki's "Suspend workaround" section still
   applies, now that the screen comes back after suspending with it on since
   the T2 kernel 7.3.1-2. See `black-screen-after-resume.md`.
