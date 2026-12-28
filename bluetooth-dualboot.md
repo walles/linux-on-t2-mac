@@ -8,44 +8,34 @@ have it, both work until the headphones are paired again somewhere.
 
 Headphones: Nothing Ear (a), `3C:B0:ED:B6:3F:CD`.
 
-## Next, in Linux (handover from macOS, 2026-12-28)
+## Next, in macOS (handover from Linux, 2026-12-28)
 
-The headphones were paired in macOS on 2026-12-28 and work there. Their
-key is `946AA3FF3332897F273350492B1E1E66`. Don't pair them anywhere,
-including in Linux, until this is done: that would replace the key again.
+Linux was given the 2026-12-28 key and still failed with
+`br-connection-key-missing`. The `btmon` capture shows Linux connecting as
+Central, then `Authentication Requested`, then `Link Key Request Reply` with
+`946aa3ff3332897f273350492b1e1e66`: the same bytes in the same order as in
+the macOS trace. The headphones answered `Auth Complete` with
+`PIN or Key Missing (0x06)`. Nothing was paired between the macOS trace and
+this try, and Linux still has the headphones, with this key, `Type=4`.
 
-Linux still has an older key for the headphones. That's expected: the
-script below replaces it. Keep the headphones in their case while Linux
-boots and until step 3, so Linux doesn't try the old key first.
+`PIN or Key Missing` suggests the headphones have no key at all for the
+address they see, rather than a different one (unverified). So a likely
+difference is the address: macOS may use another
+Bluetooth address on air than `14:7D:DA:80:1F:1F`, which Linux's
+controller reports from `Read BD ADDR`. Unverified so far, check it:
 
-1. Check that `Type=4` is in the `[LinkKey]` section of
-   `/var/lib/bluetooth/14:7D:DA:80:1F:1F/3C:B0:ED:B6:3F:CD/info`. If the
-   file or the section is missing, Linux has forgotten the headphones:
-   stop and tell Johan, the script can't create it.
-2. Start a capture in another terminal, so a failure can be checked:
-   `sudo btmon -w /tmp/headphones.btsnoop`.
-3. Take the headphones out of the case, then:
-
-   ```
-   sudo sh set-bluetooth-linkkey.sh 946AA3FF3332897F273350492B1E1E66
-   bluetoothctl connect 3C:B0:ED:B6:3F:CD
-   ```
-
-4. Depending on what happens:
-   - Connects: play some audio to check it. Then the real test is booting
-     macOS again and checking that the headphones still work there
-     without pairing. If they do, the key is shared: move the README TODO
-     to DONE and rewrite this file into a short "how to share the key"
-     note.
-   - `br-connection-key-missing`: try the reversed key,
-     `661E1E2B495033277F893233FFA36A94`. If that fails too, check in the
-     `btmon` capture which key Linux sent in `Link Key Request Reply` and
-     what the headphones answered, and write that down here. Then ask
-     Johan before pairing in Linux, since that breaks macOS again.
-   - `br-connection-page-timeout`: the headphones aren't listening.
-     Disconnect them from other devices (macOS is off, but check phones)
-     and try again.
-5. Commit and push what you learned, so the macOS side can continue.
+1. In the 2026-12-28 PacketLogger trace, or a new one of a reconnect, find
+   the address macOS's controller reports from `Read BD ADDR`, and any
+   vendor command that sets an address. Broadcom's is opcode `0xFC01`.
+   Also check `system_profiler SPBluetoothDataType | grep -i address`.
+2. If macOS uses another address, write it down here. Linux can then use
+   the same address, either with `btmgmt public-addr` or by moving the
+   pairing directory under `/var/lib/bluetooth/` (both unverified), and
+   reuse the key.
+3. If the address is the same, write down any other difference between the
+   macOS trace and Linux's, from connecting to `Auth Complete`.
+4. Don't pair the headphones in Linux: that would break macOS again.
+5. Commit and push what you learned, so the Linux side can continue.
 
 ## Where it stands
 
@@ -54,20 +44,20 @@ sends: checked 2026-12-28 with a PacketLogger trace of the headphones
 reconnecting in macOS. The `Link Key Request Reply` sent
 `946AA3FF3332897F273350492B1E1E66`, the headphones accepted it, and the
 keychain `LinkKey` was `94-6A-A3-FF-33-32-89-7F-27-33-50-49-2B-1E-1E-66`,
-the same bytes in the same order. BlueZ's `Key=` should use that order too
-(unverified).
+the same bytes in the same order. Linux's `btmon` prints the key from
+BlueZ's `Key=` in that order too.
 
 Earlier keys from the keychain (2026-12-20 and 2026-12-21) were rejected in
 Linux in both byte orders, with `btmon` showing Linux sending the key and
-the headphones answering `PIN or Key Missing (0x06)`. Most likely the
-headphones had been paired again since the key was read: they had been
-used from Linux before the 2026-12-28 macOS re-pairing.
+the headphones answering `PIN or Key Missing (0x06)`, the same as with the
+2026-12-28 key above. So outdated keys don't explain it.
 
 The headphones don't support Secure Connections, so `Type=4` (P-192) is
 right in BlueZ. The 2026-12-28 macOS trace agrees: their host features say
 Simple Pairing yes, Secure Connections no. In that trace macOS connects as
 Central, authenticates with the stored key without pairing, and then turns
-on encryption (E0, 16-byte key). Linux should look the same in `btmon`.
+on encryption (E0, 16-byte key). Linux's `btmon` looks the same up to
+the headphones' answer to the key.
 
 ## In macOS
 
