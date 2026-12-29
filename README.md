@@ -141,9 +141,9 @@ Sorted in priority order. Once something works, move to DONE.
   makes the headphones replace the link key Linux still has. Re-pairing in
   Linux fixes Linux and breaks macOS the same way. To keep both working,
   pair in one system and copy its link key into the other's Bluetooth
-  settings. A fresh macOS key, sent by Linux exactly as macOS sends it, was
-  still rejected. Next: check whether macOS uses another Bluetooth address,
-  steps in `bluetooth-dualboot.md`.
+  settings. A fresh macOS key was rejected in Linux, and then in macOS too, so
+  the headphones had forgotten it. Next: give Linux the key before it meets
+  the headphones, steps in `bluetooth-dualboot.md`.
 
 # DONE
 
