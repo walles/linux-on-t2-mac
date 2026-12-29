@@ -14,8 +14,8 @@ The key from the 2026-12-29 macOS pairing works in Linux. It was set with
 `try-bluetooth-linkkey.sh` while the headphones were in their closed case.
 When they were taken out, the headphones connected to Linux by themselves,
 Linux answered their `Link Key Request` with the macOS key, and encryption
-came on (E0). No new link key was made, so nothing was re-paired. PipeWire
-shows the headphones as an audio sink and source.
+came on (E0). No new link key was made, so nothing was re-paired. Audio
+plays through them.
 
 The real test: boot macOS and check that the headphones connect there
 without pairing.
