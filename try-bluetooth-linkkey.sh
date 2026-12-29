@@ -14,6 +14,11 @@ if ! printf %s "$KEY" | grep -q -x -E '[0-9A-F]{32}'; then
     exit 1
 fi
 
+if ! (: < /dev/tty) 2>/dev/null; then
+    echo "Run this from a terminal, it waits for Enter there."
+    exit 1
+fi
+
 if ! sed -n '/^\[LinkKey\]/,/^\[/p' "$INFO" 2>/dev/null | grep -q '^Type=4$'; then
     echo "No [LinkKey] with Type=4 in $INFO, stopping."
     exit 1
@@ -27,7 +32,7 @@ sleep 1
 sh "$REPO/set-bluetooth-linkkey.sh" "$KEY"
 
 printf 'Take the headphones out of the case, then press Enter. '
-read -r _
+read -r _ < /dev/tty
 timeout 20 bluetoothctl connect 3C:B0:ED:B6:3F:CD
 sleep 2
 
