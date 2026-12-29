@@ -8,43 +8,32 @@ have it, both work until the headphones are paired again somewhere.
 
 Headphones: Nothing Ear (a), `3C:B0:ED:B6:3F:CD`.
 
-## Next, in Linux (handover from macOS, 2026-12-29)
+## Next, in macOS (handover from Linux, 2026-12-29)
 
-The headphones had forgotten the pairing, so Linux did nothing wrong with
-the 2026-12-28 key. On 2026-12-29 macOS sent that same key and also got
-`PIN or Key Missing (0x06)`, in all 8 attempts. Nothing had been paired in
-between. macOS uses the same address as Linux: its controller reports
-`14:7D:DA:80:1F:1F` after a reset, and macOS never sends `0xFC01`.
+The key from the 2026-12-29 macOS pairing works in Linux. It was set with
+`try-bluetooth-linkkey.sh` while the headphones were in their closed case.
+When they were taken out, the headphones connected to Linux by themselves,
+Linux answered their `Link Key Request` with the macOS key, and encryption
+came on (E0). No new link key was made, so nothing was re-paired. PipeWire
+shows the headphones as an audio sink and source.
 
-Main suspect (unverified): Linux met the headphones while it still had its
-old key, and the headphones drop a pairing when that fails. So this time
-Linux must have the new key before the headphones leave their case.
+The real test: boot macOS and check that the headphones connect there
+without pairing.
 
-This repo is public. Never commit a working link key, or a macOS trace: that
-has the keyboard's key and other people's devices in it. Johan has the new
-headphone key outside the repo, and types it in.
+- They connect: the key is shared. Move the README TODO to DONE, and
+  rewrite this file into a short "how to share the key" note. Keep in it:
+  set the key in Linux before the headphones meet Linux, and never commit
+  a working key.
+- They don't: write down what macOS logs or PacketLogger shows. Don't pair
+  anywhere yet.
 
-1. Keep the headphones in their closed case.
-2. Look for connection attempts on 2026-12-28 from before the new key was
-   set, around 16:02 to 16:15:
-   `journalctl -u bluetooth --since "2026-12-28 16:00" --until "2026-12-28 16:30"`.
-   One with the old key would support the suspicion.
-3. Have Johan run this, with the key without dashes, in the byte order
-   macOS shows it:
+Commit and push what you learned, without any keys.
 
-   ```
-   sudo sh try-bluetooth-linkkey.sh KEY
-   ```
-
-   It sets the key, starts `btmon` into `/tmp/headphones.btsnoop`, waits
-   for the headphones to be taken out, and connects.
-4. Depending on what happens:
-   - Connects: play some audio, then boot macOS and check that they
-     connect there without pairing. If so, the key is shared.
-   - `PIN or Key Missing` again: the old key isn't the explanation. Don't
-     pair in Linux. Write down what happened, then check in macOS whether
-     the headphones still connect there.
-5. Commit and push what you learned, without any keys.
+Why it failed before is still open. On 2026-12-28 the journal shows no
+headphone connection in Linux before the new key was set, yet that key was
+rejected, and afterwards macOS was rejected with it too. This time two
+things were different: the headphones started the connection themselves,
+and they had been paired in macOS minutes before, not hours.
 
 ## Where it stands
 
