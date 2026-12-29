@@ -17,17 +17,20 @@ Linux answered their `Link Key Request` with the macOS key, and encryption
 came on (E0). No new link key was made, so nothing was re-paired. Audio
 plays through them.
 
-The real test: boot macOS and check that the headphones connect there
-without pairing.
+The real test: check that the headphones connect in macOS without pairing.
 
-- They connect: the key is shared. Move the README TODO to DONE, and
-  rewrite this file into a short "how to share the key" note. Keep in it:
-  set the key in Linux before the headphones meet Linux, and never commit
-  a working key.
-- They don't: write down what macOS logs or PacketLogger shows. Don't pair
-  anywhere yet.
-
-Commit and push what you learned, without any keys.
+1. Put the headphones in their case and close it before rebooting, so they
+   don't reconnect to anything while Linux shuts down or macOS starts.
+2. Boot macOS and log in. Only then take the headphones out.
+3. Depending on what happens:
+   - They connect: play some audio to check. Then the key is shared. Move
+     the README TODO to DONE, and rewrite this file into a short "how to
+     share the key" note. Keep in it: set the key in Linux before the
+     headphones meet Linux, and never commit a working key.
+   - They don't: put them back in the case and write down what macOS logs
+     or PacketLogger shows. Don't pair anywhere yet, that would replace the
+     key we want to look at.
+4. Commit and push what you learned, without any keys.
 
 Why it failed before is still open. On 2026-12-28 the journal shows no
 headphone connection in Linux before the new key was set, yet that key was
