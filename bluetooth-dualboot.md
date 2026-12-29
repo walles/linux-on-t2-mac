@@ -33,19 +33,18 @@ headphone key outside the repo, and types it in.
    macOS shows it:
 
    ```
-   sudo sh set-bluetooth-linkkey.sh KEY
+   sudo sh try-bluetooth-linkkey.sh KEY
    ```
 
-4. Start `sudo btmon -w /tmp/headphones.btsnoop` in another terminal.
-5. Now take the headphones out, and if they don't connect by themselves:
-   `bluetoothctl connect 3C:B0:ED:B6:3F:CD`.
-6. Depending on what happens:
+   It sets the key, starts `btmon` into `/tmp/headphones.btsnoop`, waits
+   for the headphones to be taken out, and connects.
+4. Depending on what happens:
    - Connects: play some audio, then boot macOS and check that they
      connect there without pairing. If so, the key is shared.
    - `PIN or Key Missing` again: the old key isn't the explanation. Don't
      pair in Linux. Write down what happened, then check in macOS whether
      the headphones still connect there.
-7. Commit and push what you learned, without any keys.
+5. Commit and push what you learned, without any keys.
 
 ## Where it stands
 
