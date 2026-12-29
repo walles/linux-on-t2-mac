@@ -1,7 +1,7 @@
 #!/bin/sh
 # Usage: sudo sh try-bluetooth-linkkey.sh KEY
-# Steps 3-5 of bluetooth-dualboot.md: check the pairing file, set KEY, then
-# connect while btmon records into /tmp/headphones.btsnoop.
+# Check the pairing file, set KEY, then connect while btmon records into
+# /tmp/headphones.btsnoop. See bluetooth-dualboot.md.
 set -u
 
 KEY="${1:-}"

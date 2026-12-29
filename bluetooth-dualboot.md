@@ -3,93 +3,69 @@
 macOS and Linux share the Bluetooth adapter address `14:7D:DA:80:1F:1F`, so
 the headphones see them as one device and keep only one link key for it.
 Pairing on either side replaces that key, and the other side then gets
-`br-connection-key-missing`. Fix: give both sides the same key. Once they
-have it, both work until the headphones are paired again somewhere.
+`br-connection-key-missing`. The fix is to pair in macOS and copy the key to
+Linux. After that, don't pair them again on either side.
 
-Headphones: Nothing Ear (a), `3C:B0:ED:B6:3F:CD`.
+Works since 2026-12-29 with Nothing Ear (a), `3C:B0:ED:B6:3F:CD`: paired in
+macOS, then connected in Linux, then in macOS again, with audio in both and
+no pairing in between.
 
-## Next, in macOS (handover from Linux, 2026-12-29)
+This repo is public. Never commit a working link key, or captures containing
+one. macOS captures can also have other devices' keys and names in them.
 
-The key from the 2026-12-29 macOS pairing works in Linux. It was set with
-`try-bluetooth-linkkey.sh` while the headphones were in their closed case.
-When they were taken out, the headphones connected to Linux by themselves,
-Linux answered their `Link Key Request` with the macOS key, and encryption
-came on (E0). No new link key was made, so nothing was re-paired. Audio
-plays through them.
+## Sharing the key
 
-The real test: check that the headphones connect in macOS without pairing.
+Linux needs to have been paired with the headphones at some point, since the
+script only replaces the key in an existing pairing.
 
-1. Put the headphones in their case and close it before rebooting, so they
-   don't reconnect to anything while Linux shuts down or macOS starts.
-2. Boot macOS and log in. Only then take the headphones out.
-3. Depending on what happens:
-   - They connect: play some audio to check. Then the key is shared. Move
-     the README TODO to DONE, and rewrite this file into a short "how to
-     share the key" note. Keep in it: set the key in Linux before the
-     headphones meet Linux, and never commit a working key.
-   - They don't: put them back in the case and write down what macOS logs
-     or PacketLogger shows. Don't pair anywhere yet, that would replace the
-     key we want to look at.
-4. Commit and push what you learned, without any keys.
+1. In macOS, pair the headphones and check that they play audio.
+2. Read the key:
 
-Why it failed before is still open. On 2026-12-28 the journal shows no
-headphone connection in Linux before the new key was set, yet that key was
-rejected, and afterwards macOS was rejected with it too. This time two
-things were different: the headphones started the connection themselves,
-and they had been paired in macOS minutes before, not hours.
+   ```
+   sudo security find-generic-password -s MobileBluetooth -a 3C:B0:ED:B6:3F:CD -w /Library/Keychains/System.keychain | xxd -r -p
+   ```
 
-## Where it stands
+   `LocalAddress` should be `14:7D:DA:80:1F:1F`. Save `LinkKey` somewhere
+   private that you can reach from Linux, without the dashes. Keep the byte
+   order.
+3. Put the headphones in their case and close it, then boot Linux.
+4. With the case still closed, set the key. This prints the key too:
 
-The macOS keychain holds the key macOS actually uses, in the byte order it
-sends: checked 2026-12-28 with a PacketLogger trace of the headphones
-reconnecting in macOS. The `Link Key Request Reply` sent
-`946AA3FF3332897F273350492B1E1E66`, the headphones accepted it, and the
-keychain `LinkKey` was `94-6A-A3-FF-33-32-89-7F-27-33-50-49-2B-1E-1E-66`,
-the same bytes in the same order. Linux's `btmon` prints the key from
-BlueZ's `Key=` in that order too.
+   ```
+   sudo sh set-bluetooth-linkkey.sh KEY
+   ```
 
-Earlier keys from the keychain (2026-12-20 and 2026-12-21) were rejected in
-Linux in both byte orders, with `btmon` showing Linux sending the key and
-the headphones answering `PIN or Key Missing (0x06)`, the same as with the
-2026-12-28 key. The headphones may have forgotten those pairings too.
+5. Take the headphones out. They should connect by themselves, otherwise:
+   `bluetoothctl connect 3C:B0:ED:B6:3F:CD`.
 
-The headphones don't support Secure Connections, so `Type=4` (P-192) is
-right in BlueZ. The 2026-12-28 macOS trace agrees: their host features say
-Simple Pairing yes, Secure Connections no. In that trace macOS connects as
-Central, authenticates with the stored key without pairing, and then turns
-on encryption (E0, 16-byte key). Linux's `btmon` looks the same up to
-the headphones' answer to the key.
+The first time, the script keeps the original pairing file as `info.bak`
+next to `info` in
+`/var/lib/bluetooth/14:7D:DA:80:1F:1F/3C:B0:ED:B6:3F:CD/`.
 
-## In macOS
+## If it doesn't work
 
-Read the headphones' key:
+- `br-connection-page-timeout`: the headphones aren't listening. Take them
+  out of the case and disconnect them from other devices.
+- `br-connection-key-missing`, `PIN or Key Missing (0x06)` in captures: the
+  headphones don't accept the key. Check whether they still connect in macOS
+  without pairing. If not, they have forgotten the pairing, so start over.
 
-```
-sudo security find-generic-password -s MobileBluetooth -a 3C:B0:ED:B6:3F:CD -w /Library/Keychains/System.keychain | xxd -r -p
-```
+This happened on 2026-12-28, and we don't know why. The headphones accepted a
+key in macOS, then rejected it in Linux, and then in macOS as well, with
+nothing paired in between. Linux's journal shows no headphone connection
+before the key was set. When it worked, the headphones had been paired just
+minutes before, and they started the connection to Linux themselves.
 
-`LinkKey` is the key, `LocalAddress` should be `14:7D:DA:80:1F:1F`. Remove
-the dashes to get the key for Linux. Don't pair the headphones anywhere
-after reading it.
+The byte order and address aren't the problem. Captures show both systems
+sending the key in the order the keychain has it, from the same address.
+`Type=4` (P-192) is right in the pairing file, since the headphones don't
+support Secure Connections.
 
-To see what macOS really sends, trace a reconnect with PacketLogger (in
-Apple's "Additional Tools for Xcode"). It needs Apple's Bluetooth logging
-profile installed, otherwise the trace stays empty. Save it as `.pklg`: the
-text export leaves out the key bytes. The key follows the bytes
-`0B 04 16 CD 3F B6 ED B0 3C` in the file.
+To capture a connection:
 
-## In Linux
-
-```
-sudo sh set-bluetooth-linkkey.sh KEY
-bluetoothctl connect 3C:B0:ED:B6:3F:CD
-```
-
-If it fails with `br-connection-key-missing`, try the key with its bytes
-reversed.
-
-If it fails with `br-connection-page-timeout`, the headphones aren't
-listening: take them out of the case and disconnect them from other devices.
-
-The script keeps the original pairing file as `info.bak` next to `info`
-in `/var/lib/bluetooth/14:7D:DA:80:1F:1F/3C:B0:ED:B6:3F:CD/`.
+- Linux: `sudo sh try-bluetooth-linkkey.sh KEY` sets the key and records to
+  `/tmp/headphones.btsnoop`. The rejected 2026-12-28 connection is in
+  `bluetooth-traces/`, its key no longer works.
+- macOS: PacketLogger, in Apple's "Additional Tools for Xcode". It needs
+  Apple's Bluetooth logging profile, otherwise the trace stays empty. Save
+  as `.pklg`, the text export leaves out the key.
