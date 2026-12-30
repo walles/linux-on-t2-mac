@@ -53,6 +53,9 @@ Sorted in priority order. Once something works, move to DONE.
 - After wakeup or power on, connect to the strongest known wifi, not just
   the one we were connected to last. Sometimes I close the lid and go to
   another room, where I should use some other wifi.
+  Asked for in
+  https://gitlab.freedesktop.org/NetworkManager/NetworkManager/-/work_items/2102.
+  Plan and research in `~/src/NetworkManager/.johans-notes/`.
 - Check whether the t2linux wiki's "Suspend workaround" section still
   applies, now that the screen comes back after suspending with it on since
   the T2 kernel 7.3.1-2. See `black-screen-after-resume.md`.
